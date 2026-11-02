@@ -15,6 +15,11 @@ import org.springframework.web.bind.annotation.*;
 import java.time.YearMonth;
 import java.util.List;
 
+/**
+ * REST controller for invoices and their payments. Listing and recording payments are open to
+ * collectors too; voiding is marked @AdminOnly.
+ * Controller -> InvoiceService / PaymentService -> invoice and payment repositories.
+ */
 @RestController
 @RequestMapping("/api/invoices")
 public class InvoiceController {
@@ -26,6 +31,12 @@ public class InvoiceController {
         this.paymentService = paymentService;
     }
 
+    /**
+     * GET /api/invoices - admin and collector.
+     * Optional query parameters: month (yyyy-MM), subscriberId, status (UNPAID, PARTIAL, PAID or VOID).
+     * 200 with the matching invoices; paid, balance and status are computed from the payments.
+     * Errors: 400 VALIDATION_ERROR (bad month or status), 404 NOT_FOUND (unknown subscriber).
+     */
     @GetMapping
     public List<InvoiceResponse> getAll(@RequestParam(required = false) YearMonth month,
                                         @RequestParam(required = false) Integer subscriberId,
@@ -33,6 +44,12 @@ public class InvoiceController {
         return invoiceService.findAll(month, subscriberId, status);
     }
 
+    /**
+     * POST /api/invoices/{id}/void - admin only.
+     * 200 with the invoice, now VOID.
+     * Errors: 400 VALIDATION_ERROR (reason missing), 404 NOT_FOUND, 409 INVOICE_VOID (already void),
+     * 409 INVOICE_HAS_PAYMENTS.
+     */
     @AdminOnly
     @PostMapping("/{id}/void")
     public InvoiceResponse voidInvoice(@PathVariable Integer id,
@@ -42,6 +59,11 @@ public class InvoiceController {
         return invoiceService.voidInvoice(id, request);
     }
 
+    /**
+     * POST /api/invoices/{id}/payments - admin and collector.
+     * 201 with the receipt number and the new balance of the invoice.
+     * Errors: 400 VALIDATION_ERROR, 404 NOT_FOUND, 409 INVOICE_VOID, 409 OVERPAYMENT (amount above the balance).
+     */
     @PostMapping("/{id}/payments")
     @ResponseStatus(HttpStatus.CREATED)
     public PaymentResponse recordPayment(@PathVariable Integer id,

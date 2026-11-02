@@ -86,6 +86,7 @@
                 <HBox spacing="8" alignment="CENTER_LEFT">
                     <Label text="Payments of the selected invoice" styleClass="panel-title"/>
                     <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="printInvoiceButton" text="Print invoice" onAction="#handlePrintInvoice"/>
                     <Button fx:id="voidButton" text="Void invoice" onAction="#handleVoid" styleClass="danger"/>
                 </HBox>
                 <TableView fx:id="paymentTable" prefHeight="150">

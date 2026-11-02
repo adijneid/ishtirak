@@ -8,6 +8,10 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
+/**
+ * Converts between the Subscriber entity and the subscriber DTOs of the common module, so controllers
+ * never see entities. Used by SubscriberService. Text is trimmed and a blank address is stored as null.
+ */
 @Component
 public class SubscriberMapper {
     public Subscriber toEntity(SubscriberRequest request, Zone zone) {

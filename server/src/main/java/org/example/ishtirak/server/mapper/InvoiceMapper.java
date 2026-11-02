@@ -10,6 +10,10 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 
+/**
+ * Converts an Invoice entity (with its reading, subscription, subscriber and zone) into the
+ * InvoiceResponse DTO of the common module. Used by InvoiceService.
+ */
 @Component
 public class InvoiceMapper {
     /** paid comes from the payment table: totals and status are computed, never stored. */
@@ -34,6 +38,7 @@ public class InvoiceMapper {
         );
     }
 
+    /** VOID if voided, PAID once the payments reach the amount due, PARTIAL if something is paid, else UNPAID. */
     public static InvoiceStatus statusOf(Invoice invoice, BigDecimal paid) {
         if (invoice.isVoided()) {
             return InvoiceStatus.VOID;

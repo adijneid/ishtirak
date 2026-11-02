@@ -50,7 +50,14 @@ public class ZonesController {
     }
 
     private void load() {
-        Ui.run(() -> ApiClient.get().getZones(), zones -> zoneTable.getItems().setAll(zones), errors);
+        // no form here: a successful reload must not clear the "saved" message under the form
+        Ui.run(() -> ApiClient.get().getZones(), zones -> zoneTable.getItems().setAll(zones), null);
+    }
+
+    /** Switches the message between green (success) and the normal message style, keeping the Label's own class. */
+    private void messageStyle(boolean success) {
+        messageLabel.getStyleClass().removeAll("success", "message");
+        messageLabel.getStyleClass().add(success ? "success" : "message");
     }
 
     private void edit(ZoneResponse zone) {
@@ -83,12 +90,12 @@ public class ZonesController {
         Ui.run(() -> target == null ? ApiClient.get().createZone(request) : ApiClient.get().updateZone(target.id(), request),
                 saved -> {
                     handleNew();
-                    messageLabel.getStyleClass().setAll("success");
+                    messageStyle(true);
                     messageLabel.setText("Zone " + saved.name() + " saved.");
                     load();
                 },
                 errors, saveButton);
-        messageLabel.getStyleClass().setAll("message");
+        messageStyle(false);
     }
 
     @FXML
@@ -102,7 +109,10 @@ public class ZonesController {
             return target;
         }, deleted -> {
             handleNew();
+            messageStyle(true);
+            messageLabel.setText("Zone " + deleted.name() + " deleted.");
             load();
         }, errors, deleteButton);
+        messageStyle(false);
     }
 }

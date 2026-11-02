@@ -5,6 +5,13 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Body of POST /api/subscribers and PUT /api/subscribers/{id} (request).
+ *
+ * @param phone   unique among subscribers, e.g. 03 123456 or +961 3 123456
+ * @param address optional; a blank value is stored as null
+ * @param zoneId  id of an existing zone
+ */
 public record SubscriberRequest(
         @NotBlank
         @Size(max = 80)

@@ -8,6 +8,10 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Spring Data repository for Subscription. "Active in a month" means the subscription overlaps
+ * at least one day of that month.
+ */
 public interface SubscriptionRepository extends JpaRepository<Subscription, Integer> {
     boolean existsByMeterSerialIgnoreCase(String meterSerial);
 
@@ -40,6 +44,7 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Inte
     List<Subscription> findActiveInMonth(@Param("monthStart") LocalDate monthStart,
                                          @Param("monthEnd") LocalDate monthEnd);
 
+    /** True if the subscriber has a subscription not ended by today; this blocks closing the subscriber. */
     @Query("""
             select count(s) > 0 from Subscription s
             where s.subscriber.id = :subscriberId

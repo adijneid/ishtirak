@@ -21,6 +21,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Lists and voids invoices (called by InvoiceController). Paid amount, balance and status are
+ * computed from payments, never stored.
+ */
 @Service
 public class InvoiceService {
     private final InvoiceRepository repository;
@@ -36,6 +40,10 @@ public class InvoiceService {
         this.mapper = mapper;
     }
 
+    /**
+     * Invoices filtered by month, subscriber and status (UNPAID, PARTIAL, PAID, VOID); all filters optional.
+     * Throws 400 VALIDATION_ERROR (bad status), 404 NOT_FOUND (unknown subscriber).
+     */
     @Transactional(readOnly = true)
     public List<InvoiceResponse> findAll(YearMonth month, Integer subscriberId, String status) {
         InvoiceStatus statusFilter = parseStatus(status);
@@ -58,6 +66,10 @@ public class InvoiceService {
                 .toList();
     }
 
+    /**
+     * Payment history of one invoice, oldest first, with the name of the user who received each payment.
+     * Throws 404 NOT_FOUND.
+     */
     @Transactional(readOnly = true)
     public List<PaymentHistoryItem> findPayments(Integer invoiceId) {
         if (!repository.existsById(invoiceId)) {
@@ -69,6 +81,11 @@ public class InvoiceService {
                 .toList();
     }
 
+    /**
+     * Voids an invoice with a reason; it stays in the database but no longer counts. Only an invoice
+     * without payments can be voided; its reading can then be corrected and billed again.
+     * Throws 404 NOT_FOUND, 409 INVOICE_VOID (already void), 409 INVOICE_HAS_PAYMENTS.
+     */
     @Transactional
     public InvoiceResponse voidInvoice(Integer id, VoidInvoiceRequest request) {
         Invoice invoice = repository.findForUpdateById(id)
@@ -88,6 +105,7 @@ public class InvoiceService {
     /**
      * Helpers
      */
+    /** One invoice as a response DTO with its paid total. Throws 404 NOT_FOUND. */
     public InvoiceResponse toResponse(Integer id) {
         Invoice invoice = repository.findDetailedById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Invoice not found: " + id));

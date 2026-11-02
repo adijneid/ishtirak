@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="org.example.ishtirak.client.CashupController" styleClass="view">
+    <Label text="Daily cash-up" styleClass="view-title"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Day"/>
+        <DatePicker fx:id="datePicker" prefWidth="160"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#handleRefresh"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="printButton" text="Print cash-up sheet" onAction="#handlePrint"/>
+    </HBox>
+    <HBox spacing="14">
+        <VBox styleClass="panel" spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="Cash to hand over"/>
+            <Label fx:id="cashLabel" styleClass="receipt"/>
+        </VBox>
+        <VBox styleClass="panel" spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="Transfers"/>
+            <Label fx:id="transferLabel" styleClass="receipt"/>
+        </VBox>
+        <VBox styleClass="panel" spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="Total collected"/>
+            <Label fx:id="totalLabel" styleClass="receipt"/>
+        </VBox>
+        <VBox styleClass="panel" spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="Payments"/>
+            <Label fx:id="countLabel" styleClass="receipt"/>
+        </VBox>
+    </HBox>
+    <TableView fx:id="cashupTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="collectorColumn" text="Collector" prefWidth="180"/>
+            <TableColumn fx:id="cashColumn" text="Cash" prefWidth="140"/>
+            <TableColumn fx:id="transferColumn" text="Transfers" prefWidth="140"/>
+            <TableColumn fx:id="totalColumn" text="Total" prefWidth="140"/>
+            <TableColumn fx:id="paymentsColumn" text="Payments" prefWidth="90"/>
+            <TableColumn fx:id="receiptsColumn" text="Receipts" prefWidth="260"/>
+        </columns>
+        <placeholder><Label text="No payment was recorded on this day."/></placeholder>
+    </TableView>
+    <Label text="Each collector hands over the cash shown in their row; transfers are already in the bank."
+           styleClass="hint" wrapText="true"/>
+</VBox>

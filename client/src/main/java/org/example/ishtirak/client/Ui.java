@@ -48,7 +48,10 @@ public final class Ui {
             Map.entry("TARIFF_LOCKED", "Invoices were already issued with this tariff, so it can no longer change."),
             Map.entry("INVOICE_HAS_PAYMENTS", "Payments were recorded on this invoice, so it cannot be voided."),
             Map.entry("INVOICE_VOID", "This invoice is void."),
-            Map.entry("OVERPAYMENT", "The amount is more than what is still owed on this invoice.")
+            Map.entry("OVERPAYMENT", "The amount is more than what is still owed on this invoice."),
+            Map.entry("DUPLICATE_USERNAME", "Another user already has this username."),
+            Map.entry("OWN_ACCOUNT", "You cannot change your own role or disable your own account. "
+                    + "Ask another administrator to do it.")
     );
 
     static {
@@ -122,6 +125,11 @@ public final class Ui {
             } else {
                 alert(Alert.AlertType.ERROR, "No connection", "The server cannot be reached.");
             }
+            return;
+        }
+        // the administrator disabled this account while it was logged in: end the session
+        if ("ACCOUNT_DISABLED".equals(api.getCode()) && MainController.current() != null) {
+            backToLogin("This account has been disabled. Ask the administrator to enable it.");
             return;
         }
         if (LoginController.isLoginCall(api) && form != null) {
@@ -221,6 +229,14 @@ public final class Ui {
 
     /** A month picker (two years back, up to next month) that shares its value with SessionContext. */
     public static void monthPicker(ComboBox<YearMonth> box) {
+        monthPicker(box, true);
+    }
+
+    /**
+     * A month picker; when {@code shared} is false it starts on the session month but changing it
+     * does not change the month used by the other screens (e.g. a form field, not a screen filter).
+     */
+    public static void monthPicker(ComboBox<YearMonth> box, boolean shared) {
         List<YearMonth> months = new ArrayList<>();
         YearMonth last = YearMonth.now().plusMonths(1);
         for (int i = 0; i < 27; i++) {
@@ -243,7 +259,9 @@ public final class Ui {
             box.getItems().add(selected);
         }
         box.setValue(selected);
-        box.valueProperty().addListener((obs, old, value) -> SessionContext.setSelectedMonth(value));
+        if (shared) {
+            box.valueProperty().addListener((obs, old, value) -> SessionContext.setSelectedMonth(value));
+        }
     }
 
     /** Text column from a record accessor. */

@@ -13,6 +13,8 @@ import org.example.ishtirak.common.dto.SubscriberResponse;
 import org.example.ishtirak.common.model.InvoiceStatus;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
 
 /** V8 Payment counter: find a subscriber, pick an open invoice, record a full or partial payment. */
 public class PaymentCounterController {
@@ -54,8 +56,12 @@ public class PaymentCounterController {
     private Label receiptLabel;
     @FXML
     private Button payButton;
+    @FXML
+    private Button printReceiptButton;
 
     private FormErrors errors;
+    /** Lines of the last receipt, printed by "Print receipt"; null until a payment is recorded. */
+    private List<Printing.Line> lastReceipt;
 
     @FXML
     private void initialize() {
@@ -71,6 +77,7 @@ public class PaymentCounterController {
         methodBox.getItems().setAll("CASH", "TRANSFER");
         methodBox.setValue("CASH");
         payButton.setDisable(true);
+        printReceiptButton.setDisable(true);
         subscriberTable.getSelectionModel().selectedItemProperty().addListener((obs, o, s) -> loadInvoices(s));
         invoiceTable.getSelectionModel().selectedItemProperty().addListener((obs, o, i) -> {
             payButton.setDisable(i == null);
@@ -116,9 +123,20 @@ public class PaymentCounterController {
         SubscriberResponse subscriber = subscriberTable.getSelectionModel().getSelectedItem();
         Ui.run(() -> ApiClient.get().recordPayment(invoice.id(), request), payment -> {
             receiptLabel.setText("Receipt " + payment.receiptNo() + ", remaining on this invoice " + Ui.lbp(payment.newBalance()));
-            loadInvoices(subscriber);
+            lastReceipt = Printing.receiptLines(payment, invoice, request.amount(), request.method(),
+                    SessionContext.getFullName(), LocalDateTime.now());
+            printReceiptButton.setDisable(false);
+            // re-selecting the subscriber reloads their open invoices (selection listener), so no separate call
             handleSearchKeepSelection(subscriber);
         }, errors, payButton);
+    }
+
+    /** Prints the receipt of the last payment recorded on this screen. */
+    @FXML
+    private void handlePrintReceipt() {
+        if (lastReceipt != null) {
+            Printing.print("Ishtirak receipt", Printing.document("Payment receipt", null, lastReceipt));
+        }
     }
 
     /** Refreshes balances in the subscriber list without losing the current selection. */

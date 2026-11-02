@@ -12,6 +12,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -38,6 +39,12 @@ public class MainController {
     @FXML
     private Button zonesButton;
     @FXML
+    private Button cashupButton;
+    @FXML
+    private Button usersButton;
+    @FXML
+    private Button passwordButton;
+    @FXML
     private Label userLabel;
     @FXML
     private StackPane content;
@@ -47,7 +54,7 @@ public class MainController {
     private ProgressIndicator busyIndicator;
 
     private int running;
-    private Runnable retryAction;
+    private final List<Runnable> retryActions = new ArrayList<>();
 
     public static MainController current() {
         return current;
@@ -63,7 +70,8 @@ public class MainController {
         userLabel.setText(SessionContext.getFullName() + "\n" + (SessionContext.isAdmin() ? "Administrator" : "Collector"));
         // menu items the role cannot use are hidden (proposal, section 4)
         if (!SessionContext.isAdmin()) {
-            for (Button adminOnly : List.of(dashboardButton, tariffsButton, billingButton, arrearsButton, zonesButton)) {
+            for (Button adminOnly : List.of(dashboardButton, tariffsButton, billingButton, arrearsButton, cashupButton,
+                    zonesButton, usersButton)) {
                 adminOnly.setVisible(false);
                 adminOnly.setManaged(false);
             }
@@ -81,6 +89,7 @@ public class MainController {
         FXMLLoader loader = SceneManager.loader(fxml);
         Parent view = SceneManager.load(loader);
         C controller = loader.getController();
+        retryActions.clear(); // failed calls of the previous screen are no longer relevant
         for (Node table : view.lookupAll(".table-view")) {
             ((TableView<?>) table).setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         }
@@ -110,8 +119,11 @@ public class MainController {
         busyIndicator.setVisible(running > 0);
     }
 
+    /** Every call that failed for lack of connection is remembered, so Retry reloads the whole screen. */
     void showConnectionBanner(Runnable retry) {
-        retryAction = retry;
+        if (retry != null) {
+            retryActions.add(retry);
+        }
         connectionBanner.setVisible(true);
         connectionBanner.setManaged(true);
     }
@@ -124,9 +136,9 @@ public class MainController {
     @FXML
     private void handleRetry() {
         hideConnectionBanner();
-        if (retryAction != null) {
-            retryAction.run();
-        }
+        List<Runnable> pending = new ArrayList<>(retryActions);
+        retryActions.clear();
+        pending.forEach(Runnable::run);
     }
 
     @FXML
@@ -167,6 +179,21 @@ public class MainController {
     @FXML
     private void handleZones() {
         show("zones-view.fxml", zonesButton, null);
+    }
+
+    @FXML
+    private void handleCashup() {
+        show("cashup-view.fxml", cashupButton, null);
+    }
+
+    @FXML
+    private void handleUsers() {
+        show("users-view.fxml", usersButton, null);
+    }
+
+    @FXML
+    private void handlePassword() {
+        show("password-view.fxml", passwordButton, null);
     }
 
     @FXML

@@ -7,6 +7,9 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.control.cell.TextFieldTableCell;
 import org.example.ishtirak.common.dto.ReadingBatchResponse;
 import org.example.ishtirak.common.dto.ReadingEntry;
@@ -62,12 +65,55 @@ public class ReadingsController {
 
         currentColumn.setCellValueFactory(c -> c.getValue().inputProperty());
         currentColumn.setCellFactory(c -> new TextFieldTableCell<>(new javafx.util.converter.DefaultStringConverter()) {
+            /** The row this edit started on (the cell may be reused for another row before the edit ends). */
+            private ReadingRow editedRow;
+            private TextField editor;
+            private boolean escapePressed;
+
             @Override
             public void startEdit() {
                 ReadingRow row = getTableRow() == null ? null : getTableRow().getItem();
                 if (row != null && !row.getSheet().invoiced()) {
                     super.startEdit();
+                    if (isEditing() && getGraphic() instanceof TextField field) {
+                        editedRow = row;
+                        escapePressed = false;
+                        if (editor != field) {
+                            editor = field;
+                            // Escape means "forget what I typed"; anything else that ends the edit keeps it
+                            field.addEventFilter(KeyEvent.KEY_PRESSED, k -> {
+                                if (k.getCode() == KeyCode.ESCAPE) {
+                                    escapePressed = true;
+                                }
+                            });
+                        }
+                    }
                 }
+            }
+
+            /**
+             * A TextFieldTableCell only commits on Enter: clicking another row, the Save button or anywhere else
+             * cancels the edit. Keep the typed text instead of losing it. The row is updated only once the edit
+             * has ended, never while typing (updating the cell during typing moves the caret to the start).
+             */
+            @Override
+            public void cancelEdit() {
+                ReadingRow row = editedRow;
+                String typed = editor == null ? null : editor.getText();
+                boolean discard = escapePressed;
+                editedRow = null;
+                escapePressed = false;
+                super.cancelEdit();
+                if (row != null && !discard && typed != null && !typed.equals(row.inputProperty().get())) {
+                    row.inputProperty().set(typed);
+                    row.mark(ReadingRow.State.NORMAL, "");
+                }
+            }
+
+            @Override
+            public void commitEdit(String value) {
+                editedRow = null;
+                super.commitEdit(value);
             }
         });
         currentColumn.setOnEditCommit(e -> {
@@ -161,10 +207,12 @@ public class ReadingsController {
 
     @FXML
     private void handleSave() {
+        // closes a cell still being edited; its cancelEdit() keeps the typed value in the row
         readingTable.edit(-1, null);
         YearMonth month = monthBox.getValue();
         List<ReadingEntry> entries = new ArrayList<>();
         Map<Integer, String> typed = new HashMap<>();
+        List<ReadingIssue> notNumbers = new ArrayList<>();
         for (ReadingRow row : readingTable.getItems()) {
             if (row.getSheet().invoiced() || !row.isChanged()) {
                 continue;
@@ -175,19 +223,25 @@ public class ReadingsController {
                 entries.add(new ReadingEntry(id, Ui.decimal(row.inputProperty().get())));
             } catch (NumberFormatException e) {
                 row.mark(ReadingRow.State.REJECTED, "Not a number");
+                notNumbers.add(new ReadingIssue(id, "NOT_A_NUMBER", "Not a number"));
             }
         }
         if (entries.isEmpty()) {
-            summaryLabel.setText("Nothing new to save. Type the new readings in the Current column.");
+            summaryLabel.setText(notNumbers.isEmpty()
+                    ? "Nothing new to save. Type the new readings in the Current column."
+                    : notNumbers.size() + " reading(s) are not numbers. Fix the red rows and save again.");
             return;
         }
-        Ui.run(() -> ApiClient.get().saveReadings(month, entries), result -> afterSave(result, typed), null, saveButton, loadButton);
+        Ui.run(() -> ApiClient.get().saveReadings(month, entries),
+                result -> afterSave(result, typed, notNumbers), null, saveButton, loadButton);
     }
 
-    private void afterSave(ReadingBatchResponse result, Map<Integer, String> typed) {
+    private void afterSave(ReadingBatchResponse result, Map<Integer, String> typed, List<ReadingIssue> notNumbers) {
         Map<Integer, ReadingIssue[]> issues = new HashMap<>();
         Map<Integer, String> keep = new HashMap<>();
-        for (ReadingIssue r : result.rejected()) {
+        List<ReadingIssue> rejected = new ArrayList<>(notNumbers);
+        rejected.addAll(result.rejected());
+        for (ReadingIssue r : rejected) {
             issues.computeIfAbsent(r.subscriptionId(), k -> new ReadingIssue[2])[0] = r;
             if (typed.containsKey(r.subscriptionId())) {
                 keep.put(r.subscriptionId(), typed.get(r.subscriptionId()));
@@ -196,7 +250,7 @@ public class ReadingsController {
         for (ReadingIssue w : result.warnings()) {
             issues.computeIfAbsent(w.subscriptionId(), k -> new ReadingIssue[2])[1] = w;
         }
-        summaryLabel.setText(result.saved() + " saved, " + result.rejected().size() + " rejected, "
+        summaryLabel.setText(result.saved() + " saved, " + rejected.size() + " rejected, "
                 + result.warnings().size() + " warnings. Red rows were not saved; amber rows were saved but look unusual.");
         load(issues, keep, true);
     }

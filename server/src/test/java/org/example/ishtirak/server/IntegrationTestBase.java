@@ -45,9 +45,24 @@ public abstract class IntegrationTestBase {
     void resetDatabase() {
         jdbc.execute("TRUNCATE payment, invoice, meter_reading, tariff_month, subscription, subscriber, zone "
                 + "RESTART IDENTITY CASCADE");
-        jdbc.update("UPDATE app_user SET active = (username <> 'former')");
+        // users created by a test are removed, and the three seeded users are restored exactly as in
+        // V2__seed_users.sql (a test may have changed a name, role, password or the active flag)
+        jdbc.update("DELETE FROM app_user WHERE username NOT IN ('admin', 'collector', 'former')");
+        restoreUser("admin", "$2a$10$6pVt9iMcB3cGd.Yzg0E2rO.kMx5K9Sb8AQfVVhZga08lwOB/logSq", "Operator Admin", "ADMIN", true);
+        restoreUser("collector", "$2a$10$JjkX80L0BVxxvI3WMNxhA.OoszwA83jQlFeIKZn2Hee8XNHFJCu9G", "Field Collector", "COLLECTOR", true);
+        restoreUser("former", "$2a$10$gbOHPQ66uq/0lRlS8MLJcOCF7pPdz0iSn01NQwFEQHOsoeS9a.QhO", "Former Collector", "COLLECTOR", false);
         adminToken = login("admin", "admin123");
         collectorToken = login("collector", "collector123");
+    }
+
+    private void restoreUser(String username, String hash, String fullName, String role, boolean active) {
+        jdbc.update("UPDATE app_user SET password_hash = ?, full_name = ?, role = ?, active = ? WHERE username = ?",
+                hash, fullName, role, active, username);
+    }
+
+    /** Id of a seeded user, e.g. to call PUT /api/users/{id} on the admin itself. */
+    protected int userId(String username) {
+        return jdbc.queryForObject("SELECT user_id FROM app_user WHERE username = ?", Integer.class, username);
     }
 
     // ---------- HTTP helpers ----------

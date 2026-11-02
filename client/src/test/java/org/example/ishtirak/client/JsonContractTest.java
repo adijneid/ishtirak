@@ -4,7 +4,11 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.example.ishtirak.common.dto.CashupResponse;
 import org.example.ishtirak.common.dto.ErrorResponse;
+import org.example.ishtirak.common.dto.UserCreateRequest;
+import org.example.ishtirak.common.dto.UserResponse;
+import org.example.ishtirak.common.model.Role;
 import org.example.ishtirak.common.dto.ReadingBatchRequest;
 import org.example.ishtirak.common.dto.ReadingEntry;
 import org.example.ishtirak.common.dto.TariffResponse;
@@ -12,6 +16,7 @@ import org.example.ishtirak.common.dto.ZoneRequest;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 
@@ -42,6 +47,32 @@ class JsonContractTest {
                 + "\"fee10a\":685000,\"feePerExtra5a\":300000,\"ruralUpliftPct\":10.0,\"locked\":false}", TariffResponse.class);
         assertEquals(YearMonth.of(2026, 8), t.billingMonth());
         assertEquals(0, new BigDecimal("48241").compareTo(t.pricePerKwh()));
+    }
+
+    @Test
+    void newUserRequestSendsTheRoleAsText() throws Exception {
+        String json = mapper.writeValueAsString(new UserCreateRequest("rami", "Rami Collector", Role.COLLECTOR, "secret77"));
+        assertEquals("{\"username\":\"rami\",\"fullName\":\"Rami Collector\",\"role\":\"COLLECTOR\",\"password\":\"secret77\"}", json);
+    }
+
+    @Test
+    void readsAUserFromTheServer() throws Exception {
+        UserResponse u = mapper.readValue("{\"id\":4,\"username\":\"rami\",\"fullName\":\"Rami Collector\","
+                + "\"role\":\"COLLECTOR\",\"active\":true}", UserResponse.class);
+        assertEquals(Role.COLLECTOR, u.role());
+        assertTrue(u.active());
+    }
+
+    @Test
+    void readsACashupWithItsDayAndCollectors() throws Exception {
+        CashupResponse c = mapper.readValue("{\"date\":\"2026-11-02\",\"cash\":450000,\"transfer\":200000,\"total\":650000,"
+                + "\"payments\":4,\"collectors\":[{\"userId\":2,\"collector\":\"Field Collector\",\"cash\":400000,"
+                + "\"transfer\":200000,\"total\":600000,\"payments\":3,\"firstReceipt\":\"RC202611-000001\","
+                + "\"lastReceipt\":\"RC202611-000003\"}]}", CashupResponse.class);
+        assertEquals(LocalDate.of(2026, 11, 2), c.date());
+        assertEquals(1, c.collectors().size());
+        assertEquals("RC202611-000003", c.collectors().get(0).lastReceipt());
+        assertEquals(0, new BigDecimal("650000").compareTo(c.total()));
     }
 
     @Test

@@ -18,6 +18,10 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * Records payments on invoices (called by InvoiceController). Payments are never edited or deleted;
+ * the balance of an invoice is always amount_due minus the sum of its payments.
+ */
 @Service
 public class PaymentService {
     private static final DateTimeFormatter RECEIPT_MONTH = DateTimeFormatter.ofPattern("yyyyMM");
@@ -33,6 +37,12 @@ public class PaymentService {
         this.userRepository = userRepository;
     }
 
+    /**
+     * Records a full or partial payment received by the current user and returns the receipt number and
+     * the new balance. The invoice row is locked first, so two payments at the same time cannot together
+     * exceed the balance. The receipt number RCyyyyMM-nnnnnn comes from a database sequence.
+     * Throws 404 NOT_FOUND, 409 INVOICE_VOID, 409 OVERPAYMENT (amount above the balance).
+     */
     @Transactional
     public PaymentResponse recordPayment(Integer invoiceId, PaymentRequest request) {
         // SELECT ... FOR UPDATE: a second payment on the same invoice waits, then sees the new balance

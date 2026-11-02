@@ -1,5 +1,6 @@
 package org.example.ishtirak.client;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -57,6 +58,29 @@ public class ApiClient {
 
     public LoginResponse login(String username, String password) {
         return send("POST", "/api/auth/login", new LoginRequest(username, password), new TypeReference<>() {}, false);
+    }
+
+    /** The logged-in user changes their own password. */
+    public void changePassword(PasswordChangeRequest request) {
+        send("POST", "/api/auth/password", request, new TypeReference<Void>() {});
+    }
+
+    // ---------------- users (admin) ----------------
+
+    public List<UserResponse> getUsers() {
+        return send("GET", "/api/users", null, new TypeReference<>() {});
+    }
+
+    public UserResponse createUser(UserCreateRequest request) {
+        return send("POST", "/api/users", request, new TypeReference<>() {});
+    }
+
+    public UserResponse updateUser(int id, UserUpdateRequest request) {
+        return send("PUT", "/api/users/" + id, request, new TypeReference<>() {});
+    }
+
+    public void resetPassword(int id, PasswordResetRequest request) {
+        send("POST", "/api/users/" + id + "/password", request, new TypeReference<Void>() {});
     }
 
     // ---------------- zones ----------------
@@ -182,6 +206,10 @@ public class ApiClient {
         return send("GET", "/api/reports/arrears" + query(query), null, new TypeReference<>() {});
     }
 
+    public CashupResponse getCashup(LocalDate date) {
+        return send("GET", "/api/reports/cashup" + query(Map.of("date", date)), null, new TypeReference<>() {});
+    }
+
     // ---------------- plumbing ----------------
 
     private <T> T send(String method, String path, Object body, TypeReference<T> type) {
@@ -189,14 +217,21 @@ public class ApiClient {
     }
 
     private <T> T send(String method, String path, Object body, TypeReference<T> type, boolean authenticated) {
+        // Serialise first: a JSON error is a programming error, not a lost connection
+        String json;
+        try {
+            json = body == null ? null : mapper.writeValueAsString(body);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Cannot convert the request to JSON", e);
+        }
         HttpResponse<String> response;
         try {
             HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(baseUrl + path))
                     .timeout(Duration.ofSeconds(30))
                     .header("Accept", "application/json")
                     .header("Content-Type", "application/json")
-                    .method(method, body == null ? HttpRequest.BodyPublishers.noBody()
-                            : HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body)));
+                    .method(method, json == null ? HttpRequest.BodyPublishers.noBody()
+                            : HttpRequest.BodyPublishers.ofString(json));
             if (authenticated && SessionContext.getToken() != null) {
                 request.header("Authorization", "Bearer " + SessionContext.getToken());
             }

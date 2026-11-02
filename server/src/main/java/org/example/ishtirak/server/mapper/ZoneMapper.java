@@ -5,6 +5,10 @@ import org.example.ishtirak.common.dto.ZoneResponse;
 import org.example.ishtirak.server.model.Zone;
 import org.springframework.stereotype.Component;
 
+/**
+ * Converts between the Zone entity and the zone DTOs of the common module. Used by ZoneService;
+ * a missing isRural is treated as false.
+ */
 @Component
 public class ZoneMapper {
     public Zone toEntity(ZoneRequest request) {

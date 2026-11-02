@@ -33,6 +33,7 @@ public class BillingCalculator {
                          BigDecimal amountDue) {
     }
 
+    /** kWh used: current - previous. Throws IllegalArgumentException if a reading is missing or the current one is lower. */
     public BigDecimal consumption(BigDecimal previousReading, BigDecimal currentReading) {
         if (previousReading == null || currentReading == null) {
             throw new IllegalArgumentException("Both readings are required");
@@ -43,6 +44,7 @@ public class BillingCalculator {
         return currentReading.subtract(previousReading);
     }
 
+    /** Monthly fixed fee in LBP for the amperage (5 to 60 A, multiple of 5); IllegalArgumentException otherwise. */
     public BigDecimal fixedFee(int amperage, Rates rates) {
         if (amperage < 5 || amperage > 60 || amperage % 5 != 0) {
             throw new IllegalArgumentException("Amperage must be a multiple of 5 between 5 and 60: " + amperage);
@@ -57,6 +59,7 @@ public class BillingCalculator {
         return rates.fee10a().add(rates.feePerExtra5a().multiply(BigDecimal.valueOf(extraSteps)));
     }
 
+    /** consumption x price per kWh, plus the rural uplift in rural zones. Not rounded yet. */
     public BigDecimal energyCharge(BigDecimal consumptionKwh, boolean rural, Rates rates) {
         BigDecimal charge = consumptionKwh.multiply(rates.pricePerKwh());
         if (rural) {
@@ -66,6 +69,7 @@ public class BillingCalculator {
         return charge;
     }
 
+    /** The full bill: energy charge + fixed fee, rounded once to whole LBP (HALF_UP). */
     public Result calculate(BigDecimal previousReading, BigDecimal currentReading,
                             int amperage, boolean rural, Rates rates) {
         BigDecimal consumption = consumption(previousReading, currentReading);

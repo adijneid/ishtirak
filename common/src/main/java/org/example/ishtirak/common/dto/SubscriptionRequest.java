@@ -11,6 +11,15 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/**
+ * Body of POST /api/subscriptions and PUT /api/subscriptions/{id} (request).
+ *
+ * @param subscriberId   the owner; cannot change on update
+ * @param meterSerial    serial number of the meter, unique (case-insensitive)
+ * @param amperage       subscribed amperage in A: 5 to 60, multiple of 5
+ * @param initialReading meter value in kWh when the subscription starts, at most one decimal
+ * @param startDate      first day of the subscription (yyyy-MM-dd)
+ */
 public record SubscriptionRequest(
         @NotNull
         Integer subscriberId,

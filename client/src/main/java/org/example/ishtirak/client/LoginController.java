@@ -4,6 +4,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
 
 import java.io.IOException;
@@ -30,6 +31,9 @@ public class LoginController {
     @FXML
     private Button loginButton;
 
+    @FXML
+    private ProgressIndicator loginProgress;
+
     private FormErrors errors;
 
     public static void setPendingMessage(String message) {
@@ -41,6 +45,8 @@ public class LoginController {
         errors = new FormErrors(messageLabel)
                 .field("username", usernameError)
                 .field("password", passwordError);
+        // Ui.run disables the button exactly while the login call runs, so the spinner follows it
+        loginProgress.visibleProperty().bind(loginButton.disableProperty());
         if (pendingMessage != null) {
             messageLabel.setText(pendingMessage);
             pendingMessage = null;

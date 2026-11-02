@@ -8,6 +8,12 @@ import jakarta.validation.constraints.Positive;
 
 import java.math.BigDecimal;
 
+/**
+ * Body of POST /api/invoices/{id}/payments (request). Partial payments are allowed, overpayment is not.
+ *
+ * @param amount whole LBP, more than 0 and at most the invoice balance
+ * @param method "CASH" or "TRANSFER" (see PaymentMethod)
+ */
 public record PaymentRequest(
         @NotNull
         @Positive

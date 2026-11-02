@@ -22,8 +22,11 @@
             <Button fx:id="billingButton" text="Billing run" onAction="#handleBilling" styleClass="menu-item"/>
             <Button fx:id="paymentsButton" text="Payment counter" onAction="#handlePayments" styleClass="menu-item"/>
             <Button fx:id="arrearsButton" text="Arrears" onAction="#handleArrears" styleClass="menu-item"/>
+            <Button fx:id="cashupButton" text="Daily cash-up" onAction="#handleCashup" styleClass="menu-item"/>
             <Button fx:id="zonesButton" text="Zones" onAction="#handleZones" styleClass="menu-item"/>
+            <Button fx:id="usersButton" text="Users" onAction="#handleUsers" styleClass="menu-item"/>
             <Region VBox.vgrow="ALWAYS"/>
+            <Button fx:id="passwordButton" text="My password" onAction="#handlePassword" styleClass="menu-item"/>
             <Button text="Log out" onAction="#handleLogout" styleClass="menu-item, logout"/>
         </VBox>
     </left>

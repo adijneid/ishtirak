@@ -8,6 +8,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/**
+ * JPA entity for the meter_reading table: the meter value (kWh) of one subscription for one month.
+ * There is at most one reading per subscription and month.
+ */
 @Entity
 @Table(name = "meter_reading",
         uniqueConstraints = {
@@ -36,6 +40,7 @@ public class MeterReading {
     @Column(name = "read_at", nullable = false)
     private LocalDateTime readAt = LocalDateTime.now();
 
+    /** The user who entered the reading. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "read_by", nullable = false)
     private AppUser readBy;

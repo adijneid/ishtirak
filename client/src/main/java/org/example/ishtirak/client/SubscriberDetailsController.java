@@ -106,6 +106,8 @@ public class SubscriberDetailsController {
     @FXML
     private Button voidButton;
     @FXML
+    private Button printInvoiceButton;
+    @FXML
     private TableView<PaymentHistoryItem> paymentTable;
     @FXML
     private TableColumn<PaymentHistoryItem, String> payReceiptColumn;
@@ -121,6 +123,7 @@ public class SubscriberDetailsController {
     private FormErrors subscriptionErrors;
     private int subscriberId;
     private SubscriptionResponse selectedSubscription;
+    private boolean subscriberClosed;
 
     @FXML
     private void initialize() {
@@ -154,6 +157,7 @@ public class SubscriberDetailsController {
         Ui.column(payDateColumn, p -> p.paidAt().format(DATE_TIME));
         Ui.column(payByColumn, PaymentHistoryItem::receivedBy);
         voidButton.setDisable(true);
+        printInvoiceButton.setDisable(true);
         clearSubscriptionForm();
     }
 
@@ -176,18 +180,22 @@ public class SubscriberDetailsController {
         createdLabel.setText(s.createdAt().format(DATE_TIME));
         balanceLabel.setText(Ui.lbp(s.balance()));
         subscriptionTable.getItems().setAll(detail.subscriptions());
-        boolean closed = s.status() == SubscriberStatus.CLOSED;
-        addMeterButton.setDisable(closed);
+        subscriberClosed = s.status() == SubscriberStatus.CLOSED;
+        addMeterButton.setDisable(subscriberClosed || selectedSubscription != null);
     }
 
     // ---------------- subscriptions ----------------
 
     private void editSubscription(SubscriptionResponse s) {
-        selectedSubscription = s;
-        subscriptionErrors.clear();
         if (s == null) {
+            // selection lost (e.g. the table reloaded): reset to an empty "new meter" form
+            if (selectedSubscription != null) {
+                clearSubscriptionForm();
+            }
             return;
         }
+        selectedSubscription = s;
+        subscriptionErrors.clear();
         subscriptionFormTitle.setText("Meter " + s.meterSerial());
         meterField.setText(s.meterSerial());
         amperageBox.setValue(s.amperage());
@@ -195,7 +203,10 @@ public class SubscriberDetailsController {
         startPicker.setValue(s.startDate());
         endPicker.setValue(s.endDate() != null ? s.endDate() : LocalDate.now());
         saveMeterButton.setDisable(false);
-        endButton.setDisable(false);
+        // the form now holds an existing meter: adding it again would only give DUPLICATE_METER (click New first)
+        addMeterButton.setDisable(true);
+        // a meter that has already ended cannot be ended again
+        endButton.setDisable(!s.active());
     }
 
     @FXML
@@ -210,6 +221,7 @@ public class SubscriberDetailsController {
         endPicker.setValue(LocalDate.now());
         saveMeterButton.setDisable(true);
         endButton.setDisable(true);
+        addMeterButton.setDisable(subscriberClosed);
         subscriptionErrors.clear();
     }
 
@@ -269,6 +281,7 @@ public class SubscriberDetailsController {
     private void showPayments(InvoiceResponse invoice) {
         paymentTable.getItems().clear();
         voidButton.setDisable(invoice == null || invoice.status() == InvoiceStatus.VOID);
+        printInvoiceButton.setDisable(invoice == null);
         if (invoice == null) {
             return;
         }
@@ -291,6 +304,17 @@ public class SubscriberDetailsController {
             return;
         }
         Ui.run(() -> ApiClient.get().voidInvoice(invoice.id(), reason.get()), voided -> load(subscriberId), null, voidButton);
+    }
+
+    /** Prints the selected invoice (a copy for the subscriber, e.g. when a bill is disputed). */
+    @FXML
+    private void handlePrintInvoice() {
+        InvoiceResponse invoice = invoiceTable.getSelectionModel().getSelectedItem();
+        if (invoice == null) {
+            return;
+        }
+        Printing.print("Ishtirak invoice " + invoice.id(), Printing.document("Invoice",
+                "Generator subscription, " + Ui.month(invoice.month()), Printing.invoiceLines(invoice, phoneLabel.getText())));
     }
 
     @FXML

@@ -31,6 +31,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Business rules for subscribers: unique phone, filtered paging, and closing.
+ * Called by SubscriberController. A subscriber's balance is computed from invoices and payments, never stored.
+ */
 @Service
 public class SubscriberService {
     private final SubscriberRepository repository;
@@ -51,6 +55,11 @@ public class SubscriberService {
         this.subscriptionMapper = subscriptionMapper;
     }
 
+    /**
+     * One page of subscribers filtered by zone, status (ACTIVE/CLOSED) and a name or phone search,
+     * sorted by name, each with its balance.
+     * Throws 400 VALIDATION_ERROR (bad status, negative page, size not 1..500), 404 NOT_FOUND (unknown zone).
+     */
     @Transactional(readOnly = true)
     public PageResponse<SubscriberResponse> findAll(Integer zoneId, String status, String search, int page, int size) {
         SubscriberStatus statusFilter = parseStatus(status);
@@ -90,6 +99,7 @@ public class SubscriberService {
                 result.getTotalElements(), result.getTotalPages());
     }
 
+    /** A subscriber with its balance and all its subscriptions, oldest first. Throws 404 NOT_FOUND. */
     @Transactional(readOnly = true)
     public SubscriberDetailResponse findById(Integer id) {
         Subscriber subscriber = findEntity(id);
@@ -100,6 +110,10 @@ public class SubscriberService {
                         .toList());
     }
 
+    /**
+     * Creates an ACTIVE subscriber; the phone must not be used by another subscriber.
+     * Throws 404 NOT_FOUND (zone), 409 DUPLICATE_PHONE.
+     */
     @Transactional
     public SubscriberResponse create(SubscriberRequest request) {
         Zone zone = findZone(request.zoneId());
@@ -110,6 +124,10 @@ public class SubscriberService {
         return mapper.toResponse(subscriber, BigDecimal.ZERO);
     }
 
+    /**
+     * Updates name, phone, address and zone.
+     * Throws 404 NOT_FOUND (subscriber or zone), 409 DUPLICATE_PHONE.
+     */
     @Transactional
     public SubscriberResponse update(Integer id, SubscriberRequest request) {
         Subscriber subscriber = findEntity(id);
@@ -121,6 +139,10 @@ public class SubscriberService {
         return mapper.toResponse(repository.save(subscriber), balanceOf(id));
     }
 
+    /**
+     * Closes a subscriber. It is never deleted, so its history stays. Allowed only when no subscription
+     * is still active and nothing is owed. Throws 404 NOT_FOUND, 409 HAS_OPEN_ITEMS.
+     */
     @Transactional
     public SubscriberResponse close(Integer id) {
         Subscriber subscriber = findEntity(id);
@@ -138,11 +160,13 @@ public class SubscriberService {
     /**
      * Helpers
      */
+    /** Loads the entity or throws 404 NOT_FOUND. */
     public Subscriber findEntity(Integer id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Subscriber not found: " + id));
     }
 
+    /** What the subscriber still owes in LBP: sum of (amount_due - paid) over non-voided invoices. */
     public BigDecimal balanceOf(Integer subscriberId) {
         return balancesOf(List.of(subscriberId)).getOrDefault(subscriberId, BigDecimal.ZERO);
     }

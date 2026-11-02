@@ -28,6 +28,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Monthly meter readings: the reading sheet of a zone and saving a batch of readings.
+ * Called by ReadingController; previousReading is also used by BillingService.
+ */
 @Service
 public class ReadingService {
     /** HIGH_CONSUMPTION warning above this multiple of the 3-month average (proposal). */
@@ -50,6 +54,11 @@ public class ReadingService {
         this.userRepository = userRepository;
     }
 
+    /**
+     * The reading sheet of a zone for a month: every subscription active in the month with its previous
+     * reading, its current reading (null if not entered yet) and whether it is already invoiced.
+     * Throws 404 NOT_FOUND (unknown zone).
+     */
     @Transactional(readOnly = true)
     public List<ReadingSheetRow> getSheet(YearMonth month, Integer zoneId) {
         if (!zoneRepository.existsById(zoneId)) {

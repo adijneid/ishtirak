@@ -6,6 +6,10 @@ import org.example.ishtirak.server.model.Subscriber;
 import org.example.ishtirak.server.model.Subscription;
 import org.springframework.stereotype.Component;
 
+/**
+ * Converts between the Subscription entity and the subscription DTOs of the common module.
+ * Used by SubscriptionService and SubscriberService; the active flag is computed from the end date.
+ */
 @Component
 public class SubscriptionMapper {
     public Subscription toEntity(SubscriptionRequest request, Subscriber subscriber) {

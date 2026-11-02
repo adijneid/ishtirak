@@ -40,9 +40,9 @@ public class ArrearsController {
         Ui.column(unpaidColumn, ArrearsRow::unpaidInvoices);
         Ui.figure(balanceColumn, ArrearsRow::balance, Ui::lbp);
         ZoneFilter.install(zoneBox, "All zones");
+        // filling the zone box selects "All zones", which fires this listener and loads the report once
         zoneBox.valueProperty().addListener((obs, o, n) -> handleRefresh());
         Ui.run(() -> ApiClient.get().getZones(), zones -> ZoneFilter.fill(zoneBox, zones, true), null);
-        handleRefresh();
     }
 
     @FXML

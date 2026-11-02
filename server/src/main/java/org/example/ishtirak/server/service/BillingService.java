@@ -23,6 +23,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * The monthly billing run: turns each reading of the month into an invoice, using the month's tariff
+ * and BillingCalculator. Called by BillingController. Throws 404 TARIFF_NOT_FOUND when the month has no tariff.
+ */
 @Service
 public class BillingService {
     private final TariffMonthRepository tariffRepository;

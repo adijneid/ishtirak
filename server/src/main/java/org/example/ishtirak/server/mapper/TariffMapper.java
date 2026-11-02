@@ -8,6 +8,10 @@ import org.springframework.stereotype.Component;
 
 import java.time.YearMonth;
 
+/**
+ * Converts between the TariffMonth entity and the tariff DTOs of the common module, and builds the
+ * BillingCalculator.Rates for the billing run. A yyyy-MM month is stored as its first day.
+ */
 @Component
 public class TariffMapper {
     public TariffMonth toEntity(TariffRequest request) {

@@ -46,7 +46,10 @@
                 </VBox>
             </HBox>
             <Label fx:id="messageLabel" styleClass="message" wrapText="true"/>
-            <Label fx:id="receiptLabel" styleClass="receipt" wrapText="true"/>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Label fx:id="receiptLabel" styleClass="receipt" wrapText="true" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="printReceiptButton" text="Print receipt" onAction="#handlePrintReceipt"/>
+            </HBox>
         </VBox>
     </HBox>
 </VBox>

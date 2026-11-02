@@ -12,6 +12,10 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Spring Data repository for Invoice, plus the native SQL behind balances and reports.
+ * The "detailed" queries join fetch reading, subscription, subscriber and zone in one select.
+ */
 public interface InvoiceRepository extends JpaRepository<Invoice, Integer> {
     boolean existsByReadingIdAndVoidedFalse(Integer readingId);
 
@@ -24,6 +28,7 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Integer> {
     @Query("select i from Invoice i where i.id = :id")
     Optional<Invoice> findForUpdateById(@Param("id") Integer id);
 
+    /** One invoice with everything InvoiceMapper needs. */
     @Query("""
             select i from Invoice i
             join fetch i.reading r
@@ -34,6 +39,7 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Integer> {
             """)
     Optional<Invoice> findDetailedById(@Param("id") Integer id);
 
+    /** All invoices of a subscriber, newest month first. */
     @Query("""
             select i from Invoice i
             join fetch i.reading r
@@ -45,6 +51,7 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Integer> {
             """)
     List<Invoice> findDetailedBySubscriber(@Param("subscriberId") Integer subscriberId);
 
+    /** All invoices of a month (its first day), sorted by subscriber name. */
     @Query("""
             select i from Invoice i
             join fetch i.reading r
@@ -56,6 +63,7 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Integer> {
             """)
     List<Invoice> findDetailedByMonth(@Param("month") LocalDate month);
 
+    /** Every invoice, newest month first. */
     @Query("""
             select i from Invoice i
             join fetch i.reading r

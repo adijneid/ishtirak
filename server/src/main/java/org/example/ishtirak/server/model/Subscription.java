@@ -8,6 +8,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 
+/**
+ * JPA entity for the subscription table: one meter of a subscriber, with its amperage,
+ * initial reading and start/end dates.
+ */
 @Entity
 @Table(name = "subscription")
 @Getter
@@ -25,15 +29,18 @@ public class Subscription {
     @Column(name = "meter_serial", nullable = false, unique = true, length = 30)
     private String meterSerial;
 
+    /** Subscribed amperage in A: 5 to 60, multiple of 5. */
     @Column(nullable = false)
     private Short amperage;
 
+    /** Meter value (kWh) when the subscription starts; the previous reading of its first month. */
     @Column(name = "initial_reading", nullable = false, precision = 10, scale = 1)
     private BigDecimal initialReading;
 
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
 
+    /** Last day of the subscription; null while it is open. */
     @Column(name = "end_date")
     private LocalDate endDate;
 

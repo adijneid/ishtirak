@@ -93,7 +93,7 @@ public class SubscribersController {
         Ui.column(statusColumn, s -> s.status() == SubscriberStatus.ACTIVE ? "Active" : "Closed");
         Ui.figure(balanceColumn, SubscriberResponse::balance, Ui::lbp);
 
-        statusFilter.getItems().setAll("All statuses", "ACTIVE", "CLOSED");
+        statusFilter.getItems().setAll("All statuses", "Active", "Closed");
         statusFilter.setValue("All statuses");
         ZoneFilter.install(zoneFilter, "All zones");
         ZoneFilter.install(zoneField, "");
@@ -131,11 +131,14 @@ public class SubscribersController {
 
     private void load() {
         Integer zoneId = ZoneFilter.idOf(zoneFilter.getValue());
-        String status = statusFilter.getValue() == null || statusFilter.getValue().startsWith("All") ? null : statusFilter.getValue();
+        // the filter shows "Active"/"Closed"; the API expects ACTIVE/CLOSED
+        String status = statusFilter.getValue() == null || statusFilter.getValue().startsWith("All")
+                ? null : statusFilter.getValue().toUpperCase(java.util.Locale.ROOT);
         String search = searchField.getText();
         int requested = page;
+        // show() decides afterwards whether Previous/Next stay enabled
         Ui.run(() -> ApiClient.get().getSubscribers(zoneId, status, search, requested, PAGE_SIZE),
-                this::show, null, searchButton);
+                this::show, null, searchButton, previousButton, nextButton);
     }
 
     private void show(PageResponse<SubscriberResponse> result) {

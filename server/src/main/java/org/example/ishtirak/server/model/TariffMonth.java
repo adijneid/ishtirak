@@ -7,6 +7,10 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/**
+ * JPA entity for the tariff_month table: the ministry prices of one billing month, in whole LBP.
+ * Used by BillingCalculator through TariffMapper.toRates.
+ */
 @Entity
 @Table(name = "tariff_month")
 @Getter
@@ -33,6 +37,7 @@ public class TariffMonth {
     @Column(name = "fee_per_extra_5a", nullable = false, precision = 12, scale = 0)
     private BigDecimal feePerExtra5a;
 
+    /** Extra percent on the energy charge in rural zones (default 10.0). */
     @Column(name = "rural_uplift_pct", nullable = false, precision = 4, scale = 1)
     private BigDecimal ruralUpliftPct = new BigDecimal("10.0");
 }

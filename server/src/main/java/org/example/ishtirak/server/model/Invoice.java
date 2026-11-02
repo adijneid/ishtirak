@@ -7,6 +7,10 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * JPA entity for the invoice table: the bill of one meter reading, amounts in LBP.
+ * The paid amount and the status are not stored; they are computed from the payment table.
+ */
 @Entity
 @Table(name = "invoice")
 @Getter
@@ -32,6 +36,7 @@ public class Invoice {
     @Column(name = "issued_at", nullable = false, updatable = false)
     private LocalDateTime issuedAt = LocalDateTime.now();
 
+    /** A voided invoice is kept but ignored in balances and reports; voidReason says why. */
     @Column(nullable = false)
     private boolean voided = false;
 

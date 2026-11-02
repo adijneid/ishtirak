@@ -75,7 +75,7 @@ public class TariffsController {
                 .field("billingMonth", monthError).field("pricePerKwh", priceError)
                 .field("fee5a", fee5Error).field("fee10a", fee10Error)
                 .field("feePerExtra5a", extraError).field("ruralUpliftPct", upliftError);
-        Ui.monthPicker(monthBox);
+        Ui.monthPicker(monthBox, false);
         Ui.column(monthColumn, t -> Ui.month(t.billingMonth()));
         Ui.figure(priceColumn, TariffResponse::pricePerKwh, Ui::number);
         Ui.figure(fee5Column, TariffResponse::fee5a, Ui::number);

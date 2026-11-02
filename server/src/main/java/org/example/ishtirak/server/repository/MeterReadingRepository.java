@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+/** Spring Data repository for MeterReading; all queries are derived from the method names. */
 public interface MeterReadingRepository extends JpaRepository<MeterReading, Integer> {
     Optional<MeterReading> findBySubscriptionIdAndBillingMonth(Integer subscriptionId, LocalDate billingMonth);
 

@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+/** Spring Data repository for TariffMonth (one row per billing month). */
 public interface TariffMonthRepository extends JpaRepository<TariffMonth, Integer> {
     List<TariffMonth> findAllByOrderByBillingMonthDesc();
 

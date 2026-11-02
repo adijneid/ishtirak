@@ -19,6 +19,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
+/**
+ * Business rules for subscriptions: amperage in steps of 5 A, unique meter serial, and ending a
+ * subscription. Called by SubscriptionController.
+ */
 @Service
 public class SubscriptionService {
     private final SubscriptionRepository repository;
@@ -34,11 +38,17 @@ public class SubscriptionService {
         this.mapper = mapper;
     }
 
+    /** Returns one subscription. Throws 404 NOT_FOUND. */
     @Transactional(readOnly = true)
     public SubscriptionResponse findById(Integer id) {
         return mapper.toResponse(findEntity(id));
     }
 
+    /**
+     * Opens a subscription for an ACTIVE subscriber.
+     * Throws 400 VALIDATION_ERROR (amperage not a multiple of 5), 404 NOT_FOUND (subscriber),
+     * 409 SUBSCRIBER_CLOSED, 409 DUPLICATE_METER.
+     */
     @Transactional
     public SubscriptionResponse create(SubscriptionRequest request) {
         checkAmperage(request.amperage());
@@ -86,6 +96,10 @@ public class SubscriptionService {
         return mapper.toResponse(repository.save(subscription));
     }
 
+    /**
+     * Sets the end date. It cannot be before the start date or before the month of the last saved reading.
+     * Throws 404 NOT_FOUND, 409 INVALID_END_DATE.
+     */
     @Transactional
     public SubscriptionResponse end(Integer id, SubscriptionEndRequest request) {
         Subscription subscription = findEntity(id);
@@ -104,6 +118,7 @@ public class SubscriptionService {
     /**
      * Helpers
      */
+    /** Loads the entity or throws 404 NOT_FOUND. */
     public Subscription findEntity(Integer id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Subscription not found: " + id));
