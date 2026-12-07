@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package ishtirak.v1;
+
+option java_multiple_files = true;
+option java_package = "org.example.ishtirak.grpc.zone";
+
+// Zones. Calls the same ZoneService as GET /api/zones.
+service ZoneService {
+  // Unary. All zones ordered by name, with their subscriber counts. Any logged-in user.
+  // Errors: UNAUTHENTICATED.
+  rpc ListZones (ListZonesRequest) returns (ListZonesReply);
+}
+
+message ListZonesRequest {
+}
+
+message ListZonesReply {
+  repeated ZoneItem zones = 1;
+}
+
+message ZoneItem {
+  int32 id = 1;
+  string name = 2;
+  bool is_rural = 3;
+  int64 subscriber_count = 4;
+}

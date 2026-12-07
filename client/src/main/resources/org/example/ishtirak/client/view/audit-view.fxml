@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="org.example.ishtirak.client.controller.AuditController" styleClass="view">
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <Label text="Audit log" styleClass="view-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ComboBox fx:id="typeFilter" prefWidth="200"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#handleRefresh"/>
+    </HBox>
+    <Label text="Payments, voided invoices and billing runs, newest first. Each line is a domain event that was published to Kafka and stored by the audit consumer." styleClass="hint" wrapText="true"/>
+    <TableView fx:id="auditTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="whenColumn" text="When" prefWidth="140"/>
+            <TableColumn fx:id="eventColumn" text="Event" prefWidth="170"/>
+            <TableColumn fx:id="userColumn" text="User" prefWidth="110"/>
+            <TableColumn fx:id="detailsColumn" text="Details" prefWidth="520"/>
+        </columns>
+        <placeholder><Label text="No event yet. Events are recorded while the server runs with Kafka enabled." wrapText="true"/></placeholder>
+    </TableView>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button fx:id="previousButton" text="Previous" onAction="#handlePrevious"/>
+        <Button fx:id="nextButton" text="Next" onAction="#handleNext"/>
+        <Label fx:id="pageLabel"/>
+    </HBox>
+</VBox>

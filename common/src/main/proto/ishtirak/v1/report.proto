@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package ishtirak.v1;
+
+option java_multiple_files = true;
+option java_package = "org.example.ishtirak.grpc.report";
+
+// Admin reports (ADMIN role). Same business logic as GET /api/reports/*: the gRPC service calls the
+// same ReportService as the REST controller.
+// Money and other decimals travel as decimal strings ("1250000", "10.5") so no precision is lost.
+service ReportService {
+  // Unary. Billed / collected / outstanding amounts of one month, in total and per zone.
+  // Errors: INVALID_ARGUMENT (month is not yyyy-MM), UNAUTHENTICATED, PERMISSION_DENIED.
+  rpc GetDashboard (GetDashboardRequest) returns (DashboardReply);
+
+  // Unary. Subscribers who still owe money, largest balance first.
+  // Errors: NOT_FOUND (unknown zone), UNAUTHENTICATED, PERMISSION_DENIED.
+  rpc GetArrears (GetArrearsRequest) returns (ArrearsReply);
+
+  // Unary. Daily cash-up: cash and transfer totals per collector for one day.
+  // Errors: INVALID_ARGUMENT (date is not yyyy-MM-dd), UNAUTHENTICATED, PERMISSION_DENIED.
+  rpc GetCashup (GetCashupRequest) returns (CashupReply);
+}
+
+message GetDashboardRequest {
+  string month = 1;                 // yyyy-MM
+}
+
+message DashboardReply {
+  string month = 1;                 // yyyy-MM
+  string billed = 2;                // LBP
+  string collected = 3;             // LBP
+  string outstanding = 4;           // LBP
+  string collection_rate = 5;       // percent, one decimal
+  int64 missing_readings = 6;
+  repeated ZoneCollectionItem zones = 7;
+}
+
+message ZoneCollectionItem {
+  int32 zone_id = 1;
+  string zone = 2;
+  string billed = 3;                // LBP
+  string collected = 4;             // LBP
+}
+
+message GetArrearsRequest {
+  optional int32 zone_id = 1;       // absent = all zones
+}
+
+message ArrearsReply {
+  repeated ArrearsItem rows = 1;
+}
+
+message ArrearsItem {
+  int32 subscriber_id = 1;
+  string subscriber = 2;
+  string phone = 3;
+  string zone = 4;
+  int64 unpaid_invoices = 5;
+  string balance = 6;               // LBP
+}
+
+message GetCashupRequest {
+  string date = 1;                  // yyyy-MM-dd
+}
+
+message CashupReply {
+  string date = 1;                  // yyyy-MM-dd
+  string cash = 2;                  // LBP
+  string transfer = 3;              // LBP
+  string total = 4;                 // LBP
+  int64 payments = 5;
+  repeated CashupItem collectors = 6;
+}
+
+message CashupItem {
+  int32 user_id = 1;
+  string collector = 2;
+  string cash = 3;                  // LBP
+  string transfer = 4;              // LBP
+  string total = 5;                 // LBP
+  int64 payments = 6;
+  string first_receipt = 7;
+  string last_receipt = 8;
+}

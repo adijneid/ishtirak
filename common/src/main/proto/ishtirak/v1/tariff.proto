@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package ishtirak.v1;
+
+option java_multiple_files = true;
+option java_package = "org.example.ishtirak.grpc.tariff";
+
+// Monthly tariffs. Calls the same TariffService as GET /api/tariffs.
+// Money and other decimals travel as decimal strings ("1250000", "10.5") so no precision is lost.
+service TariffService {
+  // Unary. All monthly tariffs, newest first (ADMIN role).
+  // Errors: UNAUTHENTICATED, PERMISSION_DENIED.
+  rpc ListTariffs (ListTariffsRequest) returns (ListTariffsReply);
+}
+
+message ListTariffsRequest {
+}
+
+message ListTariffsReply {
+  repeated TariffItem tariffs = 1;
+}
+
+message TariffItem {
+  int32 id = 1;
+  string billing_month = 2;         // yyyy-MM
+  string price_per_kwh = 3;         // LBP
+  string fee_5a = 4;                // LBP
+  string fee_10a = 5;               // LBP
+  string fee_per_extra_5a = 6;      // LBP
+  string rural_uplift_pct = 7;      // percent, one decimal
+  bool locked = 8;                  // invoices were issued with it, so it can no longer change
+}

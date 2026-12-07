@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package ishtirak.v1;
+
+option java_multiple_files = true;
+option java_package = "org.example.ishtirak.grpc.billing";
+
+// The monthly billing run (ADMIN role). Same business logic as POST /api/billing/runs: the gRPC
+// service calls the same BillingService as the REST controller.
+service BillingService {
+  // Server streaming. Generates the invoices of a month and reports the progress of this long-running
+  // job: one BillingProgress message per subscription handled, then a last message that carries the
+  // summary. The invoices are committed only when the stream completes normally; if the client
+  // cancels the call, the whole run is rolled back.
+  // Errors: INVALID_ARGUMENT (month is not yyyy-MM), NOT_FOUND (no tariff for the month),
+  // UNAUTHENTICATED, PERMISSION_DENIED.
+  rpc RunBilling (RunBillingRequest) returns (stream BillingProgress);
+}
+
+message RunBillingRequest {
+  string month = 1;                 // yyyy-MM
+}
+
+message BillingProgress {
+  int32 processed = 1;              // subscriptions handled so far
+  int32 total = 2;                  // subscriptions active in the month
+  string subscriber = 3;            // subscriber handled last
+  optional BillingRunSummary summary = 4;   // only in the last message
+}
+
+message BillingRunSummary {
+  string month = 1;                 // yyyy-MM
+  int32 created = 2;                // invoices created by this run
+  int32 skipped = 3;                // readings that already had an invoice
+  string total_billed = 4;          // LBP
+  repeated MissingReadingItem missing_readings = 5;
+}
+
+message MissingReadingItem {
+  int32 subscription_id = 1;
+  string subscriber = 2;
+  string meter_serial = 3;
+  string zone = 4;
+}
