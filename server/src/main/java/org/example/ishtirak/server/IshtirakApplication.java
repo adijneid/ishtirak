@@ -11,7 +11,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class IshtirakApplication {
 
-	/** Starts the embedded web server; Flyway creates or migrates the database schema at startup. */
+	/**
+	 * Starts the embedded web server; Flyway creates or migrates the database schema at startup.
+	 *
+	 * @param args command-line arguments, passed on to Spring Boot
+	 */
 	public static void main(String[] args) {
 		SpringApplication.run(IshtirakApplication.class, args);
 	}

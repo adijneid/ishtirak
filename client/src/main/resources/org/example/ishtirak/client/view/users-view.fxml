@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="org.example.ishtirak.client.controller.UsersController" styleClass="view">
+    <Label text="Users" styleClass="view-title"/>
+    <HBox spacing="16" VBox.vgrow="ALWAYS">
+        <TableView fx:id="userTable" HBox.hgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="usernameColumn" text="Username" prefWidth="140"/>
+                <TableColumn fx:id="nameColumn" text="Full name" prefWidth="200"/>
+                <TableColumn fx:id="roleColumn" text="Role" prefWidth="120"/>
+                <TableColumn fx:id="statusColumn" text="Status" prefWidth="100"/>
+            </columns>
+            <placeholder><Label text="No users."/></placeholder>
+        </TableView>
+        <VBox styleClass="panel" spacing="6" prefWidth="320" minWidth="320">
+            <Label fx:id="formTitle" styleClass="panel-title"/>
+            <Label text="Username"/>
+            <TextField fx:id="usernameField" promptText="e.g. rami"/>
+            <Label fx:id="usernameError" styleClass="field-error"/>
+            <Label text="Full name"/>
+            <TextField fx:id="fullNameField"/>
+            <Label fx:id="fullNameError" styleClass="field-error"/>
+            <Label text="Role"/>
+            <ComboBox fx:id="roleBox" maxWidth="Infinity"/>
+            <Label fx:id="roleError" styleClass="field-error"/>
+            <VBox fx:id="passwordBox" spacing="6">
+                <Label text="Initial password (6 characters or more)"/>
+                <PasswordField fx:id="passwordField"/>
+                <Label fx:id="passwordError" styleClass="field-error"/>
+            </VBox>
+            <CheckBox fx:id="activeCheck" text="Account enabled (can log in)"/>
+            <HBox spacing="8" style="-fx-padding: 10 0 0 0;">
+                <Button fx:id="saveButton" text="Save user" onAction="#handleSave" styleClass="primary"/>
+                <Button text="New" onAction="#handleNew"/>
+                <Button fx:id="resetButton" text="Reset password" onAction="#handleResetPassword"/>
+            </HBox>
+            <Label fx:id="messageLabel" styleClass="message" wrapText="true"/>
+            <Label text="Users are never deleted: disable an account instead, so that its readings and payments keep their author."
+                   styleClass="hint" wrapText="true"/>
+        </VBox>
+    </HBox>
+</VBox>

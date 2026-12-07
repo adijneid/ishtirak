@@ -43,7 +43,7 @@ public abstract class IntegrationTestBase {
 
     @BeforeEach
     void resetDatabase() {
-        jdbc.execute("TRUNCATE payment, invoice, meter_reading, tariff_month, subscription, subscriber, zone "
+        jdbc.execute("TRUNCATE audit_event, payment, invoice, meter_reading, tariff_month, subscription, subscriber, zone "
                 + "RESTART IDENTITY CASCADE");
         // users created by a test are removed, and the three seeded users are restored exactly as in
         // V2__seed_users.sql (a test may have changed a name, role, password or the active flag)

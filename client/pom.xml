@@ -14,6 +14,8 @@
         <junit.version>5.12.1</junit.version>
         <javafx.version>21.0.6</javafx.version>
         <jackson.version>2.21.2</jackson.version>
+        <!-- same version as the common module and the server -->
+        <grpc.version>1.83.1</grpc.version>
     </properties>
 
     <dependencies>
@@ -31,6 +33,12 @@
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-fxml</artifactId>
             <version>${javafx.version}</version>
+        </dependency>
+        <!-- gRPC transport of the GrpcClient; the generated stubs come with the common module -->
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-netty-shaded</artifactId>
+            <version>${grpc.version}</version>
         </dependency>
         <!-- JSON: the ApiClient (Java HttpClient + Jackson) exchanges the shared DTOs with the server -->
         <dependency>

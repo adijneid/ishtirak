@@ -28,4 +28,12 @@ class GlobalExceptionHandlerTest {
         assertEquals(409, response.getStatusCode().value());
         assertEquals("OVERPAYMENT", response.getBody().code());
     }
+
+    @Test
+    void optimisticLockFailuresBecome409ConcurrentUpdate() {
+        ResponseEntity<ErrorResponse> response = handler.handleOptimisticLock(
+                new org.springframework.dao.OptimisticLockingFailureException("row was updated by another transaction"));
+        assertEquals(409, response.getStatusCode().value());
+        assertEquals("CONCURRENT_UPDATE", response.getBody().code());
+    }
 }
